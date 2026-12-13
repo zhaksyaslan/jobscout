@@ -1,0 +1,6 @@
+fastmcp==4.2.9
+Telethon==1.46.0
+python-dotenv==1.2.4
+starlette==1.10.0
+uvicorn==0.56.0
+pydantic==2.14.4

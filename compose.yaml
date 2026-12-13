@@ -1,0 +1,46 @@
+name: jobscout
+x-app: &app
+  image: jobscout:local
+  build:
+    context: .
+    target: runtime
+  volumes:
+    - app_data:/app/data
+  secrets:
+    - telegram_credentials
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+services:
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:${JOBSCOUT_PORT:-8000}:8000"
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+  auth:
+    <<: *app
+    profiles: [cli]
+    command: ["python", "auth.py"]
+    stdin_open: true
+    tty: true
+  mcp:
+    <<: *app
+    profiles: [cli]
+    command: ["python", "server.py"]
+    stdin_open: true
+secrets:
+  telegram_credentials:
+    file: .env
+volumes:
+  app_data:

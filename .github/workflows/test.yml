@@ -1,0 +1,11 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target test -t jobscout:test .
+      - run: docker run --rm --network none --tmpfs /app/data:uid=10001,gid=10001 jobscout:test
