@@ -1,4 +1,4 @@
-"""Shared Telegram operations for MCP and the future application backend.
+"""Telegram operations for the web application.
 
 Use from a single owner process/event loop; the lock serializes local calls only.
 """

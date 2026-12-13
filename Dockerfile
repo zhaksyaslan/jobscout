@@ -15,6 +15,8 @@ CMD ["python", "web_app.py", "--host", "0.0.0.0"]
 
 FROM base AS test
 USER root
+COPY requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
 COPY tests/ ./tests/
 USER 10001:10001

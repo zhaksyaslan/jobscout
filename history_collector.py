@@ -1,4 +1,4 @@
-"""Bounded multi-source collection, independent of MCP and UI."""
+"""Bounded multi-source collection, independent of the UI."""
 
 import asyncio
 

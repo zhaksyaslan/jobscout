@@ -1,4 +1,4 @@
-"""Interactive account authorization. Run separately from the MCP server."""
+"""Interactive account authorization. Run separately from the web application."""
 
 import asyncio
 from telegram_config import create_client, session_guard

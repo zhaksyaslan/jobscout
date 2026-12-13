@@ -3,8 +3,6 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from fastmcp import Client
-from server import mcp
 import telegram_service as service
 
 
@@ -107,18 +105,13 @@ class HistoryTests(unittest.IsolatedAsyncioTestCase):
                     await service.get_history_page(**params)
         service.create_client.assert_not_called()
 
-    async def test_mcp_tool_accepts_list_and_returns_cursor(self):
+    async def test_history_accepts_list_and_returns_cursor(self):
         self.telegram.get_messages.return_value = [
             message(3, START, 'PHP'), message(2, START, 'golang')
         ]
-        async with Client(mcp) as client:
-            result = await client.call_tool('get_history_page', dict(
-                chat_id=42, date_from=START, date_to=END,
-                keywords=['php', 'golang'], page_size=1,
-            ))
-        self.assertFalse(result.is_error)
-        self.assertEqual(result.data['next_offset_id'], 3)
-        self.assertEqual(result.data['messages'][0]['id'], 3)
+        result = await service.get_history_page(42,START,END,['php','golang'],page_size=1)
+        self.assertEqual(result['next_offset_id'],3)
+        self.assertEqual(result['messages'][0]['id'],3)
 
     async def test_no_keywords_includes_captionless_message(self):
         self.telegram.get_messages.return_value = [message(1, START, None)]

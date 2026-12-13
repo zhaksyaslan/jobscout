@@ -35,7 +35,7 @@ def telegram_state_dir():
 
 @contextmanager
 def session_guard():
-    """Prevent backend, MCP and auth processes from using the session together."""
+    """Prevent backend and auth processes from using the session together."""
     with (telegram_state_dir() / '.telegram.lock').open('a') as guard:
         try:
             fcntl.flock(guard.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)

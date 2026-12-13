@@ -1,6 +1,6 @@
 # Jobscout
 
-Local Telegram vacancy search with date and keyword filters, saved results,
+Standalone web application using Telethon for Telegram vacancy search with date and keyword filters, saved results,
 resume PDFs, recipient verification and manually approved applications.
 Russian and English UI. All application data stays on the machine running it.
 
@@ -36,20 +36,11 @@ searches and applications; do not use it unless you intend to delete those data.
 - The web port binds to `127.0.0.1` only. No internet-facing deployment is included.
 - Containers run as UID/GID 10001 with a read-only root filesystem.
 - `.gitignore` and the Docker build allowlist exclude credentials and user data.
-- A private GitHub repository stores source code only; it is not a data backup.
+- The public GitHub repository stores source code only; it is not a data backup.
 
 Docker volumes and Compose secret source files are not encrypted by this project.
 Anyone with Docker/host administrative access can access them. Keep local backups
 private; inspect logs before sharing them because Telegram errors can contain IDs.
-
-## MCP in Docker
-
-```sh
-docker compose run --rm -T mcp
-```
-
-Use that command as the stdio MCP server command in your client. It shares the
-same data volume and session lock. Run only one web backend per data volume.
 
 ## Existing local installation
 
@@ -67,7 +58,7 @@ docker compose run --rm --user 0 --cap-add CHOWN auth sh -c 'chown -R 10001:1000
 docker compose up -d web
 ```
 
-Skip missing paths on a new installation. Never run local auth/MCP and Docker
+Skip missing paths on a new installation. Never run local application/auth and Docker
 against separate copies of the same session at the same time. After migration,
 use the Docker installation consistently.
 
@@ -83,7 +74,7 @@ messages. For host development, Python 3.14+ and Node.js are sufficient:
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m unittest discover -s tests -q
 node tests/test_i18n.cjs
 node tests/test_validation.cjs

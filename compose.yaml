@@ -34,11 +34,6 @@ services:
     command: ["python", "auth.py"]
     stdin_open: true
     tty: true
-  mcp:
-    <<: *app
-    profiles: [cli]
-    command: ["python", "server.py"]
-    stdin_open: true
 secrets:
   telegram_credentials:
     file: .env

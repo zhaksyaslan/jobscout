@@ -3,8 +3,6 @@ from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from fastmcp import Client
-from server import mcp
 import history_collector as collector
 from history_store import HistoryStore
 
@@ -135,20 +133,15 @@ class CollectorTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             self.store.list_messages('missing', limit=0)
 
-    async def test_mcp_create_collect_read(self):
-        with patch('server.HistoryStore', return_value=self.store), \
-             patch('history_collector.HistoryStore', return_value=self.store), \
-             patch.object(collector.telegram, 'get_history_page', AsyncMock(return_value=page(10))):
-            async with Client(mcp) as client:
-                created = await client.call_tool('create_collection', dict(
-                    chat_ids=[10], date_from=START, date_to=END, keywords=['php']))
-                job_id = created.data['id']
-                result = await client.call_tool('collect_history', dict(collection_id=job_id))
-                state = await client.call_tool('get_collection', dict(collection_id=job_id))
-                saved = await client.call_tool('list_saved_messages', dict(collection_id=job_id))
-        self.assertEqual(result.data['status'], 'completed')
-        self.assertEqual(state.data['matched_count'], 1)
-        self.assertEqual(saved.data['messages'][0]['id'], 7)
+    async def test_create_collect_read(self):
+        with patch.object(collector.telegram,'get_history_page',AsyncMock(return_value=page(10))):
+            created = collector.create_collection([10],START,END,['php'],store=self.store)
+            result = await collector.collect_history(created['id'],store=self.store)
+            state = self.store.get(created['id'])
+            saved = self.store.list_messages(created['id'])
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(state['matched_count'],1)
+        self.assertEqual(saved['messages'][0]['id'],7)
 
 
 if __name__ == '__main__':
