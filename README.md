@@ -63,7 +63,7 @@ docker compose create web
 # Substitute the container ID returned by docker compose ps -a -q web.
 docker cp data/. CONTAINER_ID:/app/data/
 docker cp telegram.session CONTAINER_ID:/app/data/telegram/telegram.session
-docker compose run --rm --user 0 auth sh -c 'chown -R 10001:10001 /app/data'
+docker compose run --rm --user 0 --cap-add CHOWN auth sh -c 'chown -R 10001:10001 /app/data'
 docker compose up -d web
 ```
 
